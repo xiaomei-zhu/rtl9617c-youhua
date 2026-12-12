@@ -73,10 +73,10 @@ done
 grep -q "^CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y" .config || \
   echo "::warning::QoS DPI 引擎未启用"
 
-# 确认 ddns-go / ddnsto 已启用
-for p in luci-app-ddns-go luci-app-ddnsto; do
+# 确认 WireGuard VPN 已启用（界面 + 命令行工具 + 内核模块）
+for p in luci-app-wireguard wireguard-tools kmod-wireguard; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
-    echo "::warning::${p} 未启用（检查源码源/包名是否正确）"
+    echo "::warning::${p} 未启用（检查官方 feeds 是否索引）"
 done
 
 # 确认两个界面包本身已启用
