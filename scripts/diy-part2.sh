@@ -4,7 +4,7 @@
 #   1) 时区/语言：直接固化 /etc/config/system、/etc/config/luci
 #   2) WiFi 默认 SSID/国家码：由固化的 mac80211.uc 决定（见 build.yml）
 #   3) WiFi LED：由固化的 R10 DTS 决定（见 build.yml）
-#   4) 固件版本仅保留发行版名（ImmortalWrt SNAPSHOT），不加作者/时间
+#   4) 固件版本固定为发行版名 + 版本（ImmortalWrt SNAPSHOT）
 #
 # 运行目录：上游源码根目录；时机：.config 已写入、make defconfig 之前。
 # 写入 .config 的 CONFIG_PACKAGE_* 会由随后的 defconfig 展开。
@@ -16,14 +16,10 @@ WIFI_5G_COUNTRY="${WIFI_5G_COUNTRY:-CN}"
 WIFI_5G_CHANNEL="${WIFI_5G_CHANNEL:-auto}"
 WIFI_5G_HTMODE="${WIFI_5G_HTMODE:-HE160}"
 WIFI_5G_FALLBACK="${WIFI_5G_FALLBACK:-HE80}"
-FW_AUTHOR="${FW_AUTHOR:-lu-1991}"
-FW_BUILD_TIME="${FW_BUILD_TIME:-}"
-FW_DESC_SUFFIX="${FW_DESC_SUFFIX:-}"
 
 echo "=========================================="
 echo "默认值定制 (diy-part2.sh)"
 echo "5G: country=$WIFI_5G_COUNTRY channel=$WIFI_5G_CHANNEL htmode=$WIFI_5G_HTMODE fallback=$WIFI_5G_FALLBACK"
-echo "作者: $FW_AUTHOR"
 echo "=========================================="
 
 # 1. 静态固化时区/语言配置（无开机脚本）
@@ -50,21 +46,15 @@ if grep -qE '^CONFIG_PACKAGE_(wpad-basic|hostapd-basic)=y' .config 2>/dev/null; 
   echo "::warning::检测到精简版 wpad/hostapd-basic，160MHz 可能不支持"
 fi
 
-# 3. 固件版本信息：仅发行版名 + 版本（展开为 ImmortalWrt SNAPSHOT），
-#    不加作者/时间/codename。需要时可用 FW_DESC_SUFFIX 环境变量追加后缀。
-DESC_BODY='%D %V'
-if [ -n "$FW_DESC_SUFFIX" ]; then
-  FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} ${FW_DESC_SUFFIX}'"
-  OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} ${FW_DESC_SUFFIX}\""
-else
-  FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY}'"
-  OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY}\""
-fi
+# 3. 固件版本信息：固定为发行版名 + 版本（展开为 ImmortalWrt SNAPSHOT），
+#    不加作者/时间/codename/后缀。
+FW_DESC_LINE="DISTRIB_DESCRIPTION='%D %V'"
+OSREL_LINE='OPENWRT_RELEASE="%D %V"'
 export FW_DESC_LINE OSREL_LINE
 
 RELEASE_TPL="package/base-files/files/etc/openwrt_release"
 OSREL_TPL="package/base-files/files/usr/lib/os-release"
-# 用环境变量传文本：作者名带 / | # & 也不会破坏语法（sed 会炸）。
+# 用环境变量传文本，避免替换值中的特殊字符破坏 perl/sed 语法。
 # 优先 perl（GitHub runner 自带），本地无 perl 时用 python3 兜底。
 replace_line() {
   local file="$1" pattern="$2" value="$3"
@@ -92,4 +82,4 @@ if [ -f "$OSREL_TPL" ]; then
   echo "✅ os-release 已同步"
 fi
 
-echo "🎉 diy-part2.sh 完成 (author=$FW_AUTHOR)"
+echo "🎉 diy-part2.sh 完成"
