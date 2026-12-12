@@ -4,7 +4,7 @@
 #   1) 时区/语言：直接固化 /etc/config/system、/etc/config/luci
 #   2) WiFi 默认 SSID/国家码：由固化的 mac80211.uc 决定（见 build.yml）
 #   3) WiFi LED：由固化的 R10 DTS 决定（见 build.yml）
-#   4) 固件版本追加作者与构建时间
+#   4) 固件版本仅保留发行版名（ImmortalWrt SNAPSHOT），不加作者/时间
 #
 # 运行目录：上游源码根目录；时机：.config 已写入、make defconfig 之前。
 # 写入 .config 的 CONFIG_PACKAGE_* 会由随后的 defconfig 展开。
@@ -50,18 +50,16 @@ if grep -qE '^CONFIG_PACKAGE_(wpad-basic|hostapd-basic)=y' .config 2>/dev/null; 
   echo "::warning::检测到精简版 wpad/hostapd-basic，160MHz 可能不支持"
 fi
 
-# 3. 固件版本信息：作者 + 构建时间
-[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d %H:%M')"
-VER_CODE="$(sed -n 's/^CONFIG_VERSION_CODE="\(.*\)"$/\1/p' .config 2>/dev/null || true)"
-if [ -n "$VER_CODE" ]; then
-  DESC_BODY='%D %V %C'
+# 3. 固件版本信息：仅发行版名 + 版本（展开为 ImmortalWrt SNAPSHOT），
+#    不加作者/时间/codename。需要时可用 FW_DESC_SUFFIX 环境变量追加后缀。
+DESC_BODY='%D %V'
+if [ -n "$FW_DESC_SUFFIX" ]; then
+  FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} ${FW_DESC_SUFFIX}'"
+  OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} ${FW_DESC_SUFFIX}\""
 else
-  DESC_BODY='%D %V'
+  FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY}'"
+  OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY}\""
 fi
-[ -z "$FW_DESC_SUFFIX" ] && FW_DESC_SUFFIX="· ${FW_AUTHOR} · ${FW_BUILD_TIME}"
-
-FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} ${FW_DESC_SUFFIX}'"
-OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} ${FW_DESC_SUFFIX}\""
 export FW_DESC_LINE OSREL_LINE
 
 RELEASE_TPL="package/base-files/files/etc/openwrt_release"
