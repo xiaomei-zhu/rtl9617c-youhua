@@ -72,44 +72,4 @@ done <<EOF
 $PLUGINS
 EOF
 
-# ---- ddnsto：主程序 + LuCI 界面，整个仓库作为 feed 拉取 ----
-DDNSTO_DIR="$PKG_DIR/ddnsto-feed"
-if [ ! -f "$DDNSTO_DIR/ddnsto/Makefile" ]; then
-  rm -rf "$DDNSTO_DIR"
-  if git clone --depth 1 -b main https://github.com/linkease/ddnsto-openwrt.git "$DDNSTO_DIR" >/dev/null 2>&1; then
-    echo "✅ ddnsto feed -> $DDNSTO_DIR"
-  else
-    echo "::warning::ddnsto 拉取失败，跳过"
-  fi
-else
-  echo "跳过 ddnsto：已存在"
-fi
-
-# ---- 修正 ddnsto 二进制下载源 ----
-# 上游 Makefile 用 firmware.koolshare.cn 的 0.3.0 包，该源已 403/下架，
-# 官方镜像又没有这个第三方包，导致 make download 全部 404 后中断编译。
-# 改用 koolcenter 新域名的 0.3.1 包（含 ddnsto.aarch64，sha256 已核对）。
-DDNSTO_MK="$DDNSTO_DIR/ddnsto/Makefile"
-if [ -f "$DDNSTO_MK" ]; then
-  sed -i 's/^PKG_VERSION:=.*/PKG_VERSION:=0.3.1/' "$DDNSTO_MK"
-  sed -i 's|^PKG_SOURCE_URL:=.*|PKG_SOURCE_URL:=https://fw.koolcenter.com/binary/ddnsto/|' "$DDNSTO_MK"
-  sed -i 's/^PKG_HASH:=.*/PKG_HASH:=2f066540cad16e1ccdaad626937578bfb5c1a13479bd54f36373c479eb4b02d6/' "$DDNSTO_MK"
-  echo "✅ ddnsto 源已修正 -> 0.3.1 @ fw.koolcenter.com"
-else
-  echo "::warning::未找到 ddnsto Makefile，无法修正下载源"
-fi
-
-# ---- QModem：整个仓库作为 feed 拉取（多包子目录结构）----
-QMODEM_DIR="$PKG_DIR/qmodem-feed"
-if [ ! -d "$QMODEM_DIR/application/qmodem" ]; then
-  rm -rf "$QMODEM_DIR"
-  if git clone --depth 1 -b main https://github.com/FUjr/QModem.git "$QMODEM_DIR" >/dev/null 2>&1; then
-    echo "✅ qmodem feed -> $QMODEM_DIR"
-  else
-    echo "::warning::QModem 拉取失败，跳过"
-  fi
-else
-  echo "跳过 qmodem：已存在"
-fi
-
-echo "diy-part1.sh 完成（passwall / openclash 界面 + QModem + ddnsto feed）"
+echo "diy-part1.sh 完成（passwall / openclash 界面）"
