@@ -49,14 +49,25 @@ else
   echo "代理核心校验通过：passwall/openclash 均未编译核心（用户自行下载）"
 fi
 
-# 确认 RTL9617C 专用界面插件 + FXS 底层依赖已在 defconfig 展开后的 .config 中
+# 确认 RTL9617C 专用界面插件已在 defconfig 展开后的 .config 中
 # 注意：这里检查的是 make defconfig 之后真实生效的 .config，不是我们写入的那几行，
 # 因此任何因依赖不满足被 defconfig 踢掉的包都会在这里暴露。
-for p in luci-app-rtl9617c-pe luci-app-rtl9617c-pon luci-app-rtl9617c-fxs \
-         kmod-rtl9617c-fxs rtl9617c-fxs-tools kmod-sound-core; do
+for p in luci-app-rtl9617c-pe luci-app-rtl9617c-pon; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
     echo "::warning::${p} 未在最终 .config 中启用（依赖不满足或 feed 未索引）"
 done
+
+# FXS 电话口相关包：仅带电话口的机型要求启用。
+# PT1500-H01 是「无电话口精简版」，硬件没有 FXS/声卡，依赖天然不满足，
+# defconfig 会剔除这些包，属预期行为，不应报成警告。
+if grep -q '^CONFIG_TARGET_rtl9617c_generic_DEVICE_youhua_pt1500_h01_2p5g=y' .config; then
+  echo "PT1500-H01 无电话口，跳过 FXS 相关包校验"
+else
+  for p in luci-app-rtl9617c-fxs kmod-rtl9617c-fxs rtl9617c-fxs-tools kmod-sound-core; do
+    grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
+      echo "::warning::${p} 未在最终 .config 中启用（依赖不满足或 feed 未索引）"
+  done
+fi
 
 # 简体中文：luci i18n 包是 HIDDEN，必须靠 LUCI_LANG_zh_Hans 拉入
 grep -q "^CONFIG_LUCI_LANG_zh_Hans=y" .config || \
@@ -74,7 +85,9 @@ grep -q "^CONFIG_PACKAGE_luci-app-rtl9617c-qos-v2_WITH_DPI=y" .config || \
   echo "::warning::QoS DPI 引擎未启用"
 
 # 确认 WireGuard VPN 已启用（界面 + 命令行工具 + 内核模块）
-for p in luci-app-wireguard wireguard-tools kmod-wireguard; do
+# 注意：新版 ImmortalWrt luci 已移除 luci-app-wireguard，
+# 界面（状态页 + 接口协议）整合在 luci-proto-wireguard 中。
+for p in luci-proto-wireguard wireguard-tools kmod-wireguard; do
   grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
     echo "::warning::${p} 未启用（检查官方 feeds 是否索引）"
 done
