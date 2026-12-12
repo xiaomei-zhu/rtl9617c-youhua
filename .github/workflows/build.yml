@@ -330,7 +330,6 @@ jobs:
         run: |
           cd "$CACHE_ROOT"
           for i in 1 2 3; do
-            echo "===== 下载 第 $i 次 ====="
             make download -j8 && break
             sleep 5
           done
