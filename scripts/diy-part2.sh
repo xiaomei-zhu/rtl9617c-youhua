@@ -4,7 +4,8 @@
 #   1) 时区/语言：直接固化 /etc/config/system、/etc/config/luci
 #   2) WiFi 默认 SSID/国家码：由固化的 mac80211.uc 决定（见 build.yml）
 #   3) WiFi LED：由固化的 R10 DTS 决定（见 build.yml）
-#   4) 固件版本追加作者与构建时间
+#   4) 固件版本追加作者与构建日期（短格式）
+#   5) LuCI 概览页版本标签：覆盖 version.uc，去掉冗长的 git hash/branch
 #
 # 运行目录：上游源码根目录；时机：.config 已写入、make defconfig 之前。
 # 写入 .config 的 CONFIG_PACKAGE_* 会由随后的 defconfig 展开。
@@ -19,6 +20,9 @@ WIFI_5G_FALLBACK="${WIFI_5G_FALLBACK:-HE80}"
 FW_AUTHOR="${FW_AUTHOR:-lu-1991}"
 FW_BUILD_TIME="${FW_BUILD_TIME:-}"
 FW_DESC_SUFFIX="${FW_DESC_SUFFIX:-}"
+# LuCI 概览页「LuCI xxx」短标签，默认取年月（如 26.12），可用环境变量覆盖
+LUCI_VER_BRANCH="${LUCI_VER_BRANCH:-LuCI}"
+LUCI_VER_REV="${LUCI_VER_REV:-$(TZ="${TZ:-Asia/Shanghai}" date '+%y.%m')}"
 
 echo "=========================================="
 echo "默认值定制 (diy-part2.sh)"
@@ -50,15 +54,15 @@ if grep -qE '^CONFIG_PACKAGE_(wpad-basic|hostapd-basic)=y' .config 2>/dev/null; 
   echo "::warning::检测到精简版 wpad/hostapd-basic，160MHz 可能不支持"
 fi
 
-# 3. 固件版本信息：作者 + 构建时间
-[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d %H:%M')"
+# 3. 固件版本信息：作者 + 构建日期（默认短格式，可用 FW_DESC_SUFFIX 覆盖）
+[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d')"
 VER_CODE="$(sed -n 's/^CONFIG_VERSION_CODE="\(.*\)"$/\1/p' .config 2>/dev/null || true)"
 if [ -n "$VER_CODE" ]; then
   DESC_BODY='%D %V %C'
 else
   DESC_BODY='%D %V'
 fi
-[ -z "$FW_DESC_SUFFIX" ] && FW_DESC_SUFFIX="· ${FW_AUTHOR} · ${FW_BUILD_TIME}"
+[ -z "$FW_DESC_SUFFIX" ] && FW_DESC_SUFFIX="· ${FW_AUTHOR} ${FW_BUILD_TIME}"
 
 FW_DESC_LINE="DISTRIB_DESCRIPTION='${DESC_BODY} ${FW_DESC_SUFFIX}'"
 OSREL_LINE="OPENWRT_RELEASE=\"${DESC_BODY} ${FW_DESC_SUFFIX}\""
@@ -93,5 +97,15 @@ if [ -f "$OSREL_TPL" ]; then
   replace_line "$OSREL_TPL" '^OPENWRT_RELEASE=.*' "$OSREL_LINE"
   echo "✅ os-release 已同步"
 fi
+
+# 5. LuCI 概览页版本标签：上游编译时会把 branch/revision 写成
+#    "LuCI (HEAD detached at 6839c87) branch 26.328.10257~r10-35683"，
+#    这里用 files/ 覆盖层替换成短标签，最终显示 "LuCI 26.12"。
+#    覆盖发生在 rootfs 组装阶段（包安装之后复制 files/），不影响 luci-base 包本身。
+LUCI_VER_DIR="files/usr/share/ucode/luci"
+mkdir -p "$LUCI_VER_DIR"
+printf "export const revision = '%s', branch = '%s';\n" \
+  "$LUCI_VER_REV" "$LUCI_VER_BRANCH" > "$LUCI_VER_DIR/version.uc"
+echo "✅ LuCI 版本标签 -> ${LUCI_VER_BRANCH} ${LUCI_VER_REV}"
 
 echo "🎉 diy-part2.sh 完成 (author=$FW_AUTHOR)"
