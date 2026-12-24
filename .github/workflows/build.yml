@@ -1,4 +1,5 @@
 name: Build RTL9617C 固件（友华 / 天邑）
+# 2026-12-25: upstream renamed target rtl9617c -> taurus (CONFIG_TARGET_taurus)
 # 2026-12-09: rebuild with upstream rtw89 firmware + 2.5G negotiation fixes
 # 2026-12-08: 重新编译以纳入上游 stability/lock 修复
 
@@ -269,13 +270,13 @@ jobs:
         run: |
           cd "$CACHE_ROOT"
           # 1) R10 设备树：补 WiFi LED（完整文件固化，仅 R10）
-          DTS="target/linux/rtl9617c/dts/rtl9617c-pt1570-r10-4ge.dts"
+          DTS="target/linux/taurus/dts/rtl9617c-pt1570-r10-4ge.dts"
           SRC_DTS="$GITHUB_WORKSPACE/configs/dts/rtl9617c-pt1570-r10-4ge.dts"
           if [ "$PROFILE" = "youhua_pt1570_r10_4ge" ] && [ -f "$SRC_DTS" ]; then
             cp -f "$SRC_DTS" "$DTS"
             grep -q 'LED_WLAN_5G' "$DTS" || { echo "::error::固化 DTS 缺少 WiFi LED 定义"; exit 1; }
             echo "✅ R10 DTS 已固化（WiFi LED）"
-            find build_dir -path '*rtl9617c*' -type f \( -name '*.dtb' -o -name '*.dtb.o' \) -print0 2>/dev/null | xargs -0 -r rm -f || true
+            find build_dir -path '*taurus*' -type f \( -name '*.dtb' -o -name '*.dtb.o' \) -print0 2>/dev/null | xargs -0 -r rm -f || true
           fi
           # 2) 无线配置生成器：默认 SSID 按 2.4G/5G 区分 + 国家码 CN（完整文件固化）
           UC="package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc"
@@ -383,7 +384,7 @@ jobs:
               try_build "verbose" -j1 V=s
             fi
           fi
-          FIRMWARE_DIR=bin/targets/rtl9617c/generic
+          FIRMWARE_DIR=bin/targets/taurus/generic
           ITB_COUNT=$(find "$FIRMWARE_DIR" -maxdepth 1 -name '*.itb' -type f 2>/dev/null | wc -l)
           if [ "$ITB_COUNT" -lt 1 ]; then
             echo "::group::失败定位"
@@ -432,7 +433,7 @@ jobs:
         id: organize
         if: ${{ steps.compile.outputs.status == 'success' }}
         run: |
-          cd "$CACHE_ROOT/bin/targets/rtl9617c/generic"
+          cd "$CACHE_ROOT/bin/targets/taurus/generic"
           rm -rf packages
           echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
           echo "status=success" >> "$GITHUB_OUTPUT"

@@ -8,19 +8,19 @@ cd "$SRC"
 
 make defconfig
 
-grep -q '^CONFIG_TARGET_rtl9617c=y' .config || {
-  echo "::error::目标平台未选中 CONFIG_TARGET_rtl9617c"; exit 1; }
-grep -q '^CONFIG_TARGET_rtl9617c_generic=y' .config || {
-  echo "::error::Subtarget 未选中 CONFIG_TARGET_rtl9617c_generic"; exit 1; }
+grep -q '^CONFIG_TARGET_taurus=y' .config || {
+  echo "::error::目标平台未选中 CONFIG_TARGET_taurus"; exit 1; }
+grep -q '^CONFIG_TARGET_taurus_generic=y' .config || {
+  echo "::error::Subtarget 未选中 CONFIG_TARGET_taurus_generic"; exit 1; }
 
-N=$(grep -c '^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y' .config || true)
+N=$(grep -c '^CONFIG_TARGET_taurus_generic_DEVICE_.*=y' .config || true)
 if [ "$N" -ne 1 ]; then
   echo "::error::应只选中 1 个机型，实际 $N 个"
-  grep '^CONFIG_TARGET_rtl9617c_generic_DEVICE_' .config || true
+  grep '^CONFIG_TARGET_taurus_generic_DEVICE_' .config || true
   exit 1
 fi
 
-echo "配置校验通过: $(grep '^CONFIG_TARGET_rtl9617c_generic_DEVICE_.*=y' .config)"
+echo "配置校验通过: $(grep '^CONFIG_TARGET_taurus_generic_DEVICE_.*=y' .config)"
 
 # ---- 代理核心检查：这些不该被编进固件，体积大头 ----
 # luci-app-openclash 只装界面，clash 核心本来就不在固件里
@@ -64,7 +64,7 @@ done
 #   - TYFCA1：FTTR 从机，无 FXS 电话口
 # 这些机型硬件没有 FXS/声卡，依赖天然不满足，defconfig 会剔除这些包，
 # 属预期行为，不应报成警告。
-if grep -qE '^CONFIG_TARGET_rtl9617c_generic_DEVICE_(youhua_pt1500_h01_2p5g|youhua_pt1570_r10_4ge|tianyi_tyfca1_2p5g)=y' .config; then
+if grep -qE '^CONFIG_TARGET_taurus_generic_DEVICE_(youhua_pt1500_h01_2p5g|youhua_pt1570_r10_4ge|tianyi_tyfca1_2p5g)=y' .config; then
   echo "无电话口机型（PT1500-H01 / PT1570-R10 / TYFCA1），跳过 FXS 相关包校验"
 else
   for p in luci-app-rtl9617c-fxs kmod-rtl9617c-fxs rtl9617c-fxs-tools kmod-sound-core; do
