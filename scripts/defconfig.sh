@@ -61,10 +61,11 @@ done
 # 无电话口机型（上游 DEVICE_PACKAGES 不含 RTL9617C_FXS_PACKAGES）：
 #   - PT1500-H01：README 标 FXS 为「—」
 #   - PT1570-R10：README 标 FXS 为「—」
+#   - TYFCA1：FTTR 从机，无 FXS 电话口
 # 这些机型硬件没有 FXS/声卡，依赖天然不满足，defconfig 会剔除这些包，
 # 属预期行为，不应报成警告。
-if grep -qE '^CONFIG_TARGET_rtl9617c_generic_DEVICE_(youhua_pt1500_h01_2p5g|youhua_pt1570_r10_4ge)=y' .config; then
-  echo "无电话口机型（PT1500-H01 / PT1570-R10），跳过 FXS 相关包校验"
+if grep -qE '^CONFIG_TARGET_rtl9617c_generic_DEVICE_(youhua_pt1500_h01_2p5g|youhua_pt1570_r10_4ge|tianyi_tyfca1_2p5g)=y' .config; then
+  echo "无电话口机型（PT1500-H01 / PT1570-R10 / TYFCA1），跳过 FXS 相关包校验"
 else
   for p in luci-app-rtl9617c-fxs kmod-rtl9617c-fxs rtl9617c-fxs-tools kmod-sound-core; do
     grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
