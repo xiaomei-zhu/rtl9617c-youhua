@@ -35,7 +35,7 @@
 
 **Release 版本规则**：每次编译生成一条**独立 Release**（tag 带时间戳，如 `rtl9617c-youhua-pt1500-h10-20261207-1745`）。最新那条标记为**正式版**（醒目、带 Latest 标记），之前的历史版本自动转为**预发布**保留（灰色标记，仍可下载用于回退）。认准没有 "Pre-release" 标签的那条就是最新固件。
 
-另外：每周日 18:00（UTC+8）自动全量编一次；修改 `configs/`、`scripts/` 或 workflow 也会触发。
+另外：每周一 02:00（UTC+8，GitHub cron 按 UTC 计，即 UTC 每周日 18:00）自动全量编一次；修改 `configs/`、`scripts/` 或 workflow 也会触发。
 
 ## 缓存机制（为什么这样更快）
 
