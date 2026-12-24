@@ -33,9 +33,9 @@
    - `upload_release`：默认 `true`，产物发到 Release。
 3. 跑完后到 **Releases** 下载对应机型的固件，或在本次 Actions 页面底部下载 Artifacts。
 
-**Release 版本规则**：每次编译生成一条**独立 Release**（tag 带时间戳，如 `rtl9617c-youhua-pt1500-h10-20261207-1745`）。最新那条标记为**正式版**（醒目、带 Latest 标记），之前的历史版本自动转为**预发布**保留（灰色标记，仍可下载用于回退）。认准没有 "Pre-release" 标签的那条就是最新固件。
+**Release 版本规则**：每次编译生成一条**独立 Release**（tag 带时间戳，如 `rtl9617c-youhua-pt1500-h10-20261207-1745`）。最新那条标记为**正式版**（醒目、带 Latest 标记），7 天内的历史版本自动转为**预发布**保留（灰色标记，仍可下载用于回退）；**超过 7 天的旧 Release 及其 tag 自动删除**，Actions 固件工件也只保留 7 天，以控制存储占用。认准没有 "Pre-release" 标签的那条就是最新固件。
 
-另外：每周一 02:00（UTC+8，GitHub cron 按 UTC 计，即 UTC 每周日 18:00）自动全量编一次；修改 `configs/`、`scripts/` 或 workflow 也会触发。
+**自动编译**：每天北京时间 **02:00**（GitHub cron 按 UTC 计，即 UTC 每天 18:00）自动全量编一次；修改 `configs/`、`scripts/` 或 workflow 也会触发。
 
 ## 缓存机制（为什么这样更快）
 
@@ -53,6 +53,7 @@
 scripts/prepare-config.sh      # 拼接 .config，只保留一个机型 profile
 scripts/defconfig.sh           # defconfig 并校验机型唯一
 scripts/diy-part2.sh           # 时区/5G WiFi/版本标记定制
+scripts/mark-old-prerelease.sh # 旧版标预发布 + 清理超 7 天的 Release 与 tag
 configs/common.config          # 通用配置
 configs/<profile>.config       # 各机型配置
 ```

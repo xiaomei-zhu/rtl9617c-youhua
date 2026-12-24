@@ -1,4 +1,5 @@
 name: Build RTL9617C 固件（友华 / 天邑）
+# 2026-12-25: daily build at 02:00 CST; prune firmware/releases older than 7 days
 # 2026-12-25: upstream renamed target rtl9617c -> taurus (CONFIG_TARGET_taurus)
 # 2026-12-09: rebuild with upstream rtw89 firmware + 2.5G negotiation fixes
 # 2026-12-08: 重新编译以纳入上游 stability/lock 修复
@@ -48,7 +49,8 @@ on:
           - "true"
           - "false"
   schedule:
-    - cron: "0 18 * * 0"
+    # UTC 18:00 daily = Asia/Shanghai 02:00 next day
+    - cron: "0 18 * * *"
   push:
     branches: [main]
     paths:
@@ -464,6 +466,7 @@ jobs:
         with:
           name: rtl9617c-youhua-${{ matrix.key }}
           path: ${{ env.FIRMWARE }}/
+          retention-days: 7
           if-no-files-found: error
 
       - name: Generate release notes
@@ -493,7 +496,7 @@ jobs:
             (cd "$FIRMWARE" && sha256sum * 2>/dev/null | grep -v sha256sums)
             echo '```'
             echo ""
-            echo "> 本条为最新正式版；历史版本已自动标记为预发布，保留可下载。"
+            echo "> 本条为最新正式版；近 7 天历史版本标记为预发布保留，超过 7 天自动清理。"
           } > "$GITHUB_WORKSPACE/release.txt"
           echo "status=success" >> "$GITHUB_OUTPUT"
 
@@ -510,10 +513,11 @@ jobs:
           fail_on_unmatched_files: false
           files: ${{ env.FIRMWARE }}/*
 
-      - name: Mark older releases as prerelease
+      - name: Mark and prune older releases
         if: ${{ steps.tag.outputs.status == 'success' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MARK_PREFIX: ${{ steps.tag.outputs.mark_prefix }}
           KEEP_TAG: ${{ steps.tag.outputs.release_tag }}
+          RELEASE_MAX_AGE_DAYS: "7"
         run: bash scripts/mark-old-prerelease.sh
