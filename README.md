@@ -14,6 +14,8 @@
 
 > PT1500 两款固件通用（H10 版多编进电话口驱动）；PT1570 两款网口不同，**固件不通用**，请勿刷错。
 >
+> **PT1500 网口 LED**：上游 `taurus` 没有 `01_leds`，本仓库已按机型固化千兆 LAN2/3/4 与 Internet 灯的 `netdev` 绑定（2.5G 口灯由 PHY 驱动自动点亮，无需配置）；Internet 灯绑定 `pppoe-wan`，PPPoE 拨号成功后亮。
+>
 > **天邑 TYFCA1 特别注意**：这是 1G PON（GPON/EPON）机型，首次进 LuCI 须把「ONU → 线路与认证」的线路协议从默认 `epon-d10g` 改为 `gpon` 或 `epon`；刷机时 `factory.bin` 为 64 KiB，用 `rtl9617c-factory --model tianyi-tyfca1-2p5g` 从原厂 `mtd4(ubi_device)` 生成。
 
 ## 内置插件
