@@ -183,6 +183,7 @@ jobs:
             "$GITHUB_WORKSPACE/configs/dts/rtl9617c-pt1570-r10-4ge.dts" \
             "$GITHUB_WORKSPACE/configs/ucode/mac80211.uc" \
             "$GITHUB_WORKSPACE/configs/static/etc/config/system" \
+            "$GITHUB_WORKSPACE/configs/static/etc/config/leds-pt1500" \
             "$GITHUB_WORKSPACE/configs/static/etc/config/luci" \
             "$GITHUB_WORKSPACE/scripts/diy-part1.sh" \
             "$GITHUB_WORKSPACE/scripts/diy-part2.sh" 2>/dev/null | sha256sum | cut -c1-10)
@@ -290,6 +291,18 @@ jobs:
           else
             echo "::error::未找到 $UC 或固化文件 $SRC_UC"; exit 1
           fi
+          # 3) PT1500 系列千兆口/Internet LED：上游 taurus 无 01_leds，按机型追加固化
+          SRC_LEDS="$GITHUB_WORKSPACE/configs/static/etc/config/leds-pt1500"
+          case "$PROFILE" in
+            youhua_pt1500_h01_2p5g|youhua_pt1500_h10_2p5g)
+              if [ -f "$SRC_LEDS" ] && [ -f "files/etc/config/system" ]; then
+                cat "$SRC_LEDS" >> files/etc/config/system
+                echo "✅ PT1500 千兆口/Internet LED 已固化"
+              else
+                echo "::error::未找到 $SRC_LEDS 或 files/etc/config/system"; exit 1
+              fi
+              ;;
+          esac
 
       - name: Validate configuration
         run: |

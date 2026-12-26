@@ -1,0 +1,27 @@
+config led
+	option name 'LAN2'
+	option sysfs 'LED_EPHY1'
+	option trigger 'netdev'
+	option dev 'lan2'
+	option mode 'link tx rx'
+
+config led
+	option name 'LAN3'
+	option sysfs 'LED_EPHY2'
+	option trigger 'netdev'
+	option dev 'lan3'
+	option mode 'link tx rx'
+
+config led
+	option name 'LAN4'
+	option sysfs 'LED_EPHY3'
+	option trigger 'netdev'
+	option dev 'lan4'
+	option mode 'link tx rx'
+
+config led
+	option name 'WAN'
+	option sysfs 'LED_PPP_G'
+	option trigger 'netdev'
+	option dev 'pppoe-wan'
+	option mode 'link'
