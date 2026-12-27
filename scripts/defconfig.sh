@@ -96,6 +96,14 @@ for p in luci-proto-wireguard wireguard-tools kmod-wireguard; do
     echo "::warning::${p} 未启用（检查官方 feeds 是否索引）"
 done
 
+# 确认 rtp2httpd 与 LuCI 界面已启用（用户明确要求的功能，缺失直接失败）
+for p in rtp2httpd luci-app-rtp2httpd; do
+  grep -q "^CONFIG_PACKAGE_${p}=y" .config || {
+    echo "::error::${p} 未在最终 .config 中启用（检查上游 feeds 是否锁定 immortalwrt/packages 与 luci）"
+    exit 1
+  }
+done
+
 # 确认两个界面包本身已启用
 grep -q '^CONFIG_PACKAGE_luci-app-passwall=y' .config || \
   echo "::warning::luci-app-passwall 界面未启用"
