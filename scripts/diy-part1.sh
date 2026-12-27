@@ -22,8 +22,8 @@ mkdir -p "$PKG_DIR"
 PLUGINS="
 luci-app-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall|main|luci-app-passwall
 luci-app-openclash|https://github.com/vernesong/OpenClash|master|luci-app-openclash
-zmesh|https://github.com/fxfall/zmesh|main|zmesh
-luci-app-zmesh|https://github.com/fxfall/zmesh|main|luci-app-zmesh
+zmesh|https://github.com/xxxpush/xxmesh|main|zmesh
+luci-app-zmesh|https://github.com/xxxpush/xxmesh|main|luci-app-zmesh
 "
 
 clone() {

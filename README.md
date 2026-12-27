@@ -23,7 +23,7 @@
 - **RTL9617C 专属**：PON/ONU 管理、PE 协处理器看板、智能硬件流控 v2（含 VPN 硬件加速、流量镜像、防火墙）
 - **代理界面**：`luci-app-passwall` + `luci-app-openclash` 的 **LuCI 界面已内置**
 - **WireGuard VPN**：`luci-proto-wireguard` + `wireguard-tools` + `kmod-wireguard`（菜单「状态 → WireGuard」），官方源标准包，开箱可用
-- **ZMesh 跨品牌 Mesh**：`zmeshd` + `zmeshd-ir` + `zmesh-ctl` + `luci-app-zmesh`（含简体中文包 `luci-i18n-zmesh-zh-cn`），来自 [fxfall/zmesh](https://github.com/fxfall/zmesh)，菜单「网络 → Mesh 组网」。默认 `enabled=0`，不会改动现有 Wi-Fi；刷机后在界面勾选「启用 Mesh」才会启动 `zmeshd`。
+- **ZMesh 跨品牌 Mesh**：`zmeshd` + `zmeshd-ir` + `zmesh-ctl` + `luci-app-zmesh`（含简体中文包 `luci-i18n-zmesh-zh-cn`），来自 [xxxpush/xxmesh](https://github.com/xxxpush/xxmesh)，菜单「网络 → Mesh 组网」。默认 `enabled=0`，不会改动现有 Wi-Fi；刷机后在界面勾选「启用 Mesh」才会启动 `zmeshd`。
 
 > **注意**：为控制体积，PassWall / OpenClash 的**代理核心（xray、sing-box、clash 等）均未编译进固件**。刷机后需在插件里自行下载/上传核心，否则无法科学上网。这样做固件体积能小 20–40 MB。
 
