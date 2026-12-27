@@ -6,6 +6,7 @@
 # 本仓库固定拉取：
 #   luci-app-passwall  —— 只装 LuCI 界面，代理核心由用户自行下载
 #   luci-app-openclash —— 只装 LuCI 界面，clash 核心由用户自行下载
+#   zmesh / luci-app-zmesh —— ZMesh 跨品牌 Mesh 控制端与 LuCI（同仓库两个包目录）
 #
 # ⚠ 拉进 package/custom 只是让包可被索引；还需要
 #   CONFIG_PACKAGE_<包名>=y 写进 configs/common.config 才会真正编译。
@@ -21,6 +22,8 @@ mkdir -p "$PKG_DIR"
 PLUGINS="
 luci-app-passwall|https://github.com/Openwrt-Passwall/openwrt-passwall|main|luci-app-passwall
 luci-app-openclash|https://github.com/vernesong/OpenClash|master|luci-app-openclash
+zmesh|https://github.com/fxfall/zmesh|main|zmesh
+luci-app-zmesh|https://github.com/fxfall/zmesh|main|luci-app-zmesh
 "
 
 clone() {
@@ -72,4 +75,4 @@ done <<EOF
 $PLUGINS
 EOF
 
-echo "diy-part1.sh 完成（passwall / openclash 界面）"
+echo "diy-part1.sh 完成（passwall / openclash 界面 + zmesh 核心与界面）"

@@ -105,3 +105,9 @@ grep -q '^CONFIG_PACKAGE_luci-app-openclash=y' .config || \
 # 确认 autocore（概览页 CPU 频率/温度）已启用
 grep -q '^CONFIG_PACKAGE_autocore=y' .config || \
   echo "::warning::autocore 未启用（概览页将不显示 CPU 频率/温度）"
+
+# 确认 ZMesh 核心包与 LuCI 界面已启用
+for p in zmeshd-ir zmeshd zmesh-ctl luci-app-zmesh; do
+  grep -q "^CONFIG_PACKAGE_${p}=y" .config || \
+    echo "::warning::${p} 未在最终 .config 中启用（检查 diy-part1.sh 拉取或依赖）"
+done
